@@ -26,6 +26,11 @@ on:
         type: boolean
         default: false
         description: If true, use the repository preprod main IAM role rather than the environment specific role
+      run_database_migrations:
+        required: false
+        type: boolean
+        default: false
+        description: If true, run the service's database migrations as a one-off ECS task before deploying. The image must run its migrations and exit when started with RUN_DATABASE_MIGRATIONS_ONLY=true
 
 # Needed for OIDC authentication to AWS
 permissions:
@@ -75,6 +80,41 @@ jobs:
           task-definition: task-definition.json
           container-name: ${{ inputs.app_name_with_env }}-ecs-container
           image: ${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repo }}:${{ inputs.version }}
+
+      - name: Prepare database migrations task
+        id: migrations-task
+        if: inputs.run_database_migrations
+        run: |
+          task_sets=$(aws ecs describe-services --cluster "${{ inputs.app_name_with_env }}-ecs-cluster" \
+          --services "${{ inputs.app_name_with_env }}-ecs-service" \
+          --query 'length(services[0].taskSets)' --output text)
+          if [ "$task_sets" -gt 1 ] 2>/dev/null; then
+            echo "::error::A deployment of this service is still in progress. Wait for it to finish before running the database migrations of another version."
+            exit 1
+          fi
+          jq '.family = "${{ inputs.app_name_with_env }}-database-migrations"' "${{ steps.task-def.outputs.task-definition }}" > database-migrations-task-definition.json
+          subnets=$(aws ecs describe-services --cluster "${{ inputs.app_name_with_env }}-ecs-cluster" \
+          --services "${{ inputs.app_name_with_env }}-ecs-service" \
+          --query 'join(`,`, services[0].networkConfiguration.awsvpcConfiguration.subnets)' --output text)
+          security_groups=$(aws ecs describe-services --cluster "${{ inputs.app_name_with_env }}-ecs-cluster" \
+          --services "${{ inputs.app_name_with_env }}-ecs-service" \
+          --query 'join(`,`, services[0].networkConfiguration.awsvpcConfiguration.securityGroups)' --output text)
+          echo "subnets=$subnets" >> "$GITHUB_OUTPUT"
+          echo "security_groups=$security_groups" >> "$GITHUB_OUTPUT"
+
+      - name: Run database migrations
+        if: inputs.run_database_migrations
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2.6.4
+        with:
+          task-definition: database-migrations-task-definition.json
+          cluster: ${{ inputs.app_name_with_env }}-ecs-cluster
+          run-task: true
+          run-task-subnets: ${{ steps.migrations-task.outputs.subnets }}
+          run-task-security-groups: ${{ steps.migrations-task.outputs.security_groups }}
+          run-task-container-overrides: '[{"name": "${{ inputs.app_name_with_env }}-ecs-container", "environment": [{"name": "RUN_DATABASE_MIGRATIONS_ONLY", "value": "true"}]}]'
+          run-task-started-by: database-migrations
+          wait-for-task-stopped: true
+          wait-for-minutes: 55
 
       - name: Update appspec file for environment
         uses: jacobtomlinson/gha-find-replace@v3
