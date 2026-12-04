@@ -31,6 +31,11 @@ on:
         type: boolean
         default: false
         description: If true, run the service's database migrations as a one-off ECS task before deploying. The image must run its migrations and exit when started with RUN_DATABASE_MIGRATIONS_ONLY=true
+      deploy_service:
+        required: false
+        type: boolean
+        default: true
+        description: If false, do not deploy the service. Use with run_database_migrations to run only the database migrations
 
 # Needed for OIDC authentication to AWS
 permissions:
@@ -117,6 +122,7 @@ jobs:
           wait-for-minutes: 55
 
       - name: Update appspec file for environment
+        if: inputs.deploy_service
         uses: jacobtomlinson/gha-find-replace@v3
         with:
           find: "{env}"
@@ -125,6 +131,7 @@ jobs:
           regex: false
 
       - name: Deploy Amazon ECS task definition
+        if: inputs.deploy_service
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2.6.4
         with:
           task-definition: ${{ steps.task-def.outputs.task-definition }}

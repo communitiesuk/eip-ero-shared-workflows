@@ -46,3 +46,6 @@ runs the service's database migrations as a one-off ECS task before the service 
   the service does not gain revisions that have not been deployed
 - The IAM role assumed by the workflow must be allowed `ecs:RunTask` on that task definition family and
   `ecs:DescribeTasks` on tasks in the service's cluster
+
+The `deploy` workflow also has the input `deploy_service`, which defaults to `true`. Setting it to `false` with
+`run_database_migrations` set to `true` runs only the database migrations for a version, without deploying the service.
