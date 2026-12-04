@@ -32,3 +32,17 @@ the following repository secrets:
 
 Any repositories using the `send-slack-notification` workflow should have a repository 
 secret `SLACK_TODO_CHECKER_ALERTS_WEBHOOK` - use contents of Todo Github Action Incoming Webhook Url, found in Keeper folder EIP EROP
+
+## Database migrations
+
+Setting the input `run_database_migrations` to `true` on the `deploy` or `build-image-and-deploy-to-dev2` workflow
+runs the service's database migrations as a one-off ECS task before the service is deployed. It defaults to `false`.
+
+- The image must run its database migrations and then exit when started with the environment variable
+  `RUN_DATABASE_MIGRATIONS_ONLY=true`, with exit code 0 on success and a non-zero exit code on failure
+- The deployment fails if the migrations fail, or if they take longer than 55 minutes. The task keeps running in the
+  second case, so run the workflow again once it has finished
+- The task uses a task definition family named `<app_name_with_env>-database-migrations`, so that the family used by
+  the service does not gain revisions that have not been deployed
+- The IAM role assumed by the workflow must be allowed `ecs:RunTask` on that task definition family and
+  `ecs:DescribeTasks` on tasks in the service's cluster
