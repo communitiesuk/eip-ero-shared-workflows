@@ -8,33 +8,33 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
         - 'aws-actions/amazon-ecr-login@v2.2.0'
-        - 'aws-actions/configure-aws-credentials@v6.3.1'
+        - 'aws-actions/configure-aws-credentials@v6.3.2'
     '.github/workflows/build-and-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aws-actions/configure-aws-credentials@v6.3.1'
+        - 'aws-actions/configure-aws-credentials@v6.3.2'
     '.github/workflows/build-image-and-deploy-to-dev2.yml':
         - 'actions/checkout@v7.0.1'
         - 'oprypin/find-latest-tag@v1.1.3'
     '.github/workflows/bump-and-push-tag.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
     '.github/workflows/copy-preprod-image-to-prod.yml':
         - 'actions/checkout@v7.0.1'
         - 'aws-actions/amazon-ecr-login@v2.2.0'
-        - 'aws-actions/configure-aws-credentials@v6.3.1'
+        - 'aws-actions/configure-aws-credentials@v6.3.2'
     '.github/workflows/dependency-submission.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
-        - 'aws-actions/configure-aws-credentials@v6.3.1'
+        - 'aws-actions/configure-aws-credentials@v6.3.2'
         - 'gradle/actions@v6.4.1'
     '.github/workflows/deploy.yml':
         - 'actions/checkout@v7.0.1'
         - 'aws-actions/amazon-ecr-login@v2.2.0'
         - 'aws-actions/amazon-ecs-deploy-task-definition@v2.6.4'
         - 'aws-actions/amazon-ecs-render-task-definition@v1.9.1'
-        - 'aws-actions/configure-aws-credentials@v6.3.1'
+        - 'aws-actions/configure-aws-credentials@v6.3.2'
         - 'jacobtomlinson/gha-find-replace@v3'
     '.github/workflows/hotfix.yml':
         - 'actions/checkout@v7.0.1'
@@ -48,7 +48,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'sbt/setup-sbt@v1.5.13'
+        - 'sbt/setup-sbt@v1.5.16'
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
         ref: 'v6.1.0'
@@ -65,9 +65,9 @@ dependencies:
         commit: 'sha1-d1374f8ac74474200d16ef8ecee22c7ae7a51880'
         owner_id: 44036562
         repo_id: 196057608
-    'actions/setup-node@v7.1.0':
-        ref: 'v7.1.0'
-        commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
+    'actions/setup-node@v7.2.0':
+        ref: 'v7.2.0'
+        commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
     'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a':
@@ -95,9 +95,9 @@ dependencies:
         commit: 'sha1-8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7'
         owner_id: 57468012
         repo_id: 220388673
-    'aws-actions/configure-aws-credentials@v6.3.1':
-        ref: 'v6.3.1'
-        commit: 'sha1-45666896f5d8e0f10ae255413f3a4cdd03bdc8f5'
+    'aws-actions/configure-aws-credentials@v6.3.2':
+        ref: 'v6.3.2'
+        commit: 'sha1-dc15517bef6b1d2dbba9c6871a971c61ecfbc08e'
         owner_id: 57468012
         repo_id: 220391287
     'carabiner-dev/actions@16009dca48ac369882d4333f1d15d7cd3a4ded31':
@@ -142,9 +142,9 @@ dependencies:
         commit: 'sha1-6957ac556fa6d349727ecabfcaaf9f8e5ee37124'
         owner_id: 371383
         repo_id: 260544598
-    'sbt/setup-sbt@v1.5.13':
-        ref: 'v1.5.13'
-        commit: 'sha1-b113b960ba361e87e08ce02a390d51871b7ee459'
+    'sbt/setup-sbt@v1.5.16':
+        ref: 'v1.5.16'
+        commit: 'sha1-20cf087132cf939c160f0e53f87ba33634003e3e'
         owner_id: 1158012
         repo_id: 818716839
         uses:
